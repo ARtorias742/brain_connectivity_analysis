@@ -1,0 +1,10 @@
+{
+  "healthy": [
+    "synthetic_subject1.fif",
+    "synthetic_subject2.fif"
+  ],
+  "diseased": [
+    "synthetic_subject3.fif",
+    "synthetic_subject4.fif"
+  ]
+}

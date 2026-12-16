@@ -1,0 +1,44 @@
+# Brain Connectivity Analysis — Configuration
+# All values can be overridden by environment variables (see .env.example)
+
+paths:
+  data_dir: "data/raw"
+  processed_dir: "data/processed"
+  results_dir: "results"
+  labels_file: "data/labels/parcellation_labels.csv"
+
+pipeline:
+  connectivity_threshold: 0.3
+  filter_low_freq: 0.01
+  filter_high_freq: 0.1
+  ica_n_components: 20
+  random_seed: 42
+
+# Subject groups (can be overridden via CLI --subjects-file)
+subjects:
+  healthy:
+    - "hcp_fmri_subject1.fif"
+    - "hcp_fmri_subject2.fif"
+  diseased:
+    - "hcp_fmri_subject3.fif"
+    - "hcp_fmri_subject4.fif"
+
+# Experiment tracking (optional)
+tracking:
+  mlflow_uri: ""
+  mlflow_experiment: "brain-connectivity"
+  wandb_project: ""
+  wandb_entity: ""
+
+# Output options
+output:
+  save_connectivity_matrices: true
+  save_graphs: true
+  save_plots: true
+  plot_dpi: 150
+
+# Logging
+logging:
+  level: "INFO"
+  format: "json"  # json or text
+  file: ""  # empty = stdout only

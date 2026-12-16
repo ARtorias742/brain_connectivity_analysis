@@ -1,0 +1,128 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brain_connectivity_analysis"
+version = "0.1.0"
+description = "Analyze functional connectivity in fMRI/EEG using graph theory for healthy vs. diseased brain states"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = [
+    "mne==1.8.0",
+    "networkx==3.3",
+    "numpy==1.26.4",
+    "scipy==1.14.1",
+    "matplotlib==3.9.2",
+    "seaborn==0.13.2",
+    "pydantic==2.8.2",
+    "pydantic-settings==2.4.0",
+    "pyyaml==6.0.1",
+    "python-dotenv==1.0.1",
+    "click==8.1.7",
+    "loguru==0.7.2",
+]
+
+[project.optional-dependencies]
+dvc = ["dvc[s3]==3.52.0"]
+tracking = ["mlflow==2.15.0", "wandb==0.17.6"]
+dev = [
+    "pytest==8.2.2",
+    "pytest-cov==5.0.0",
+    "pytest-mock==3.14.0",
+    "pytest-xdist==3.5.0",
+    "ruff==0.6.5",
+    "mypy==1.11.1",
+    "pre-commit==3.8.0",
+    "pip-audit==2.7.0",
+    "bandit==1.7.10",
+    "codespell==2.3.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ARtorias742/brain_connectivity_analysis"
+Repository = "https://github.com/ARtorias742/brain_connectivity_analysis"
+Issues = "https://github.com/ARtorias742/brain_connectivity_analysis/issues"
+
+[project.scripts]
+brain-connectivity = "brain_connectivity.cli:cli"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["brain_connectivity*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PL", "RUF", "T20", "PERF", "PTH", "TRY"]
+ignore = ["E501", "B008"]
+per-file-ignores = { "tests/*" = ["S101", "B011", "PLR2004"], "scripts/*" = ["T201"] }
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+show_error_codes = true
+pretty = true
+namespace_packages = true
+exclude = [".venv", "build", "dist"]
+
+[[tool.mypy.overrides]]
+module = "mne.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "networkx.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "sklearn.*"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --strict-markers --strict-config -p no:warnings --cov=brain_connectivity --cov=config --cov-report=term-missing --cov-fail-under=60"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "smoke: marks tests as smoke tests",
+]
+
+[tool.coverage.run]
+source = ["brain_connectivity", "config"]
+omit = ["tests/*", "*/__pycache__/*"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "build", "dist"]
+skips = ["B101", "B601"]
+
+[tool.codespell]
+skip = ["*.npy", "*.fif", "*.mat", ".git", ".venv", "htmlcov", "__pycache__", "build", "dist"]
+ignore-words = ["fif", "parcellation", "connectome"]
+
+[tool.pyright]
+reportMissingTypeStubs = false
+reportUnknownMemberType = false

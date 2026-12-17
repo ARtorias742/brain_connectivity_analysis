@@ -1,0 +1,8 @@
+# Dependency Review Configuration for brain_connectivity_analysis
+# https://github.com/actions/dependency-review-action
+
+fail-on-severity: moderate
+allow-ghsas: []
+deny-licenses:
+  - GPL-3.0-only
+  - AGPL-3.0-only

@@ -1,11 +1,16 @@
 #!/usr/bin/env python
-"""Micro-benchmarks for brain_connectivity_analysis."""
+"""Reproducible micro-benchmarks (no network, no API keys needed).
+
+Usage (from brain_connectivity_analysis/):
+    python benchmarks/bench.py [--repeat N] [--out results.json]
+
+Measures: import time, config load, connectivity computation, graph operations.
+"""
 
 import argparse
 import json
 import statistics
 import sys
-import tempfile
 import time
 from pathlib import Path
 
@@ -37,87 +42,68 @@ def main():
     r = args.repeat
     out = {}
 
-    # Create temp dir for benchmark files
-    tmpdir = Path(tempfile.mkdtemp(prefix="bench_"))
-    labels = [f"ROI{i}" for i in range(50)]
-    labels_file = tmpdir / "labels.csv"
-    labels_file.write_text(",".join(labels) + "\n")
-    subj_file = tmpdir / "subjects.json"
-    subj_file.write_text(json.dumps({"healthy": labels[:25], "diseased": labels[25:]}))
-
     # Import time
     t0 = time.perf_counter()
+    import brain_connectivity
+    from brain_connectivity.config import get_settings, reset_settings
     from brain_connectivity.connectivity import compute_connectivity
     from brain_connectivity.graph_analysis import build_graph, compute_metrics
     from brain_connectivity.pipeline import load_labels, load_subjects
-    from config import get_settings, reset_settings
-
     out["import_brain_connectivity_s"] = round(time.perf_counter() - t0, 4)
 
     # Config load
     def load_config():
         reset_settings()
         get_settings()
-
     out["config_load"] = bench(load_config, r)
 
     # Connectivity computation (synthetic)
     import numpy as np
-
     class MockRaw:
         def __init__(self, data):
             self._data = data
             self.info = {"sfreq": 100.0}
-
         def get_data(self):
             return self._data
-
+    
     synth_data = np.random.default_rng(42).normal(size=(50, 1000))
     raw = MockRaw(synth_data)
-
+    labels = [f"ROI{i}" for i in range(50)]
+    
     def compute_conn():
         compute_connectivity(raw, labels)
-
     out["connectivity_50x1000"] = bench(compute_conn, r)
 
     # Graph build
     conn_matrix = np.corrcoef(synth_data)
-
     def build_g():
         build_graph(conn_matrix, labels, threshold=0.3)
-
     out["graph_build_50"] = bench(build_g, r)
 
     # Graph metrics
     G = build_graph(conn_matrix, labels, threshold=0.3)
-
     def compute_m():
         compute_metrics(G)
-
     out["graph_metrics_50"] = bench(compute_m, r)
 
     # Label loading
+    tmp = Path("/tmp/bench_labels.csv")
+    tmp.write_text(",".join(labels) + "\n")
     def load_l():
-        load_labels(labels_file)
-
+        load_labels(tmp)
     out["load_labels_50"] = bench(load_l, r)
 
     # Subject loading
+    subj_file = Path("/tmp/bench_subjects.json")
+    subj_file.write_text(json.dumps({"healthy": labels[:25], "diseased": labels[25:]}))
     def load_s():
         load_subjects(subj_file)
-
     out["load_subjects_50"] = bench(load_s, r)
 
-    # Pipeline dry run (config only) - need to set up labels file
+    # Pipeline dry run (config only)
     def pipeline_dry():
-        import os
-
         from brain_connectivity.pipeline import run_pipeline
-
-        os.environ["PATHS__LABELS_FILE"] = str(labels_file)
-        reset_settings()
         run_pipeline(dry_run=True)
-
     out["pipeline_dry_run"] = bench(pipeline_dry, min(r, 50))
 
     print(json.dumps(out, indent=2))

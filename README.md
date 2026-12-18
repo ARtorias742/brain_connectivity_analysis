@@ -250,3 +250,15 @@ GPL-3.0-or-later — see [LICENSE](LICENSE).
 ## 📞 Contact
 
 Issues: https://github.com/ARtorias742/brain_connectivity_analysis/issues
+
+---
+
+## Tests
+
+```bash
+python -m pytest -q
+```
+
+## License
+
+GPL-3.0-or-later — see [LICENSE](LICENSE).
